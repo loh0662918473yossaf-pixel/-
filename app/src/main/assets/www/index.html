@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#101830" />
+    <title>عالم المكعبات — BLOCK WORLD</title>
+    <script type="module" crossorigin src="./assets/index-D9q2Jim7.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-BPACJZIu.css">
+  </head>
+  <body class="lang-ar">
+    <div id="game-root"></div>
+
+    <!-- Underwater & Damage Vignette Overlays -->
+    <div id="water-overlay" class="overlay-tint hidden"></div>
+    <div id="damage-overlay" class="overlay-tint hidden"></div>
+
+    <!-- Floating Touch Drag Ghost for Inventory -->
+    <div id="drag-ghost" class="drag-ghost hidden"></div>
+
+    <!-- ================= TITLE SCREEN ================= -->
+    <section id="screen-title" class="screen-layer title-backdrop">
+      <div class="title-panel px-panel">
+        <div class="title-badge" data-i18n="titleBadge">لعبة فوكسل ثلاثية الأبعاد</div>
+        <h1 class="game-title">
+          <span data-i18n="gameTitleTop">عالم</span><br /><span data-i18n="gameTitleBottom">المكعبات</span>
+        </h1>
+        <p class="title-sub" data-i18n="titleSub">استخرج المعادن. ابنِ عالمك. اصنع الأدوات.</p>
+        <div class="title-actions">
+          <button id="btn-continue" class="px-btn px-btn-emerald hidden" type="button" data-i18n="btnContinue">متابعة اللعب</button>
+          <button id="btn-open-create" class="px-btn px-btn-emerald" type="button" data-i18n="btnNewWorld">عالم جديد</button>
+          <button id="btn-open-worlds" class="px-btn px-btn-stone" type="button" data-i18n="btnLoadWorld">تحميل عالم</button>
+          <button id="btn-open-multiplayer" class="px-btn px-btn-blue" type="button" data-i18n="btnMultiplayer">لعب جماعي</button>
+          <button id="btn-title-settings" class="px-btn px-btn-slate" type="button" data-i18n="btnSettings">الإعدادات</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= WORLD CREATION MENU ================= -->
+    <section id="screen-create" class="screen-layer hidden">
+      <div class="px-modal modal-wide">
+        <div class="modal-header">
+          <h2 data-i18n="createTitle">إنشاء عالم جديد</h2>
+          <button id="btn-create-back" class="px-icon-btn" type="button" data-i18n-aria="btnClose" aria-label="إغلاق">X</button>
+        </div>
+
+        <div class="create-grid">
+          <div class="create-col">
+            <label class="field-label" data-i18n="lblGameMode">نمط اللعب</label>
+            <div class="mode-grid" id="create-mode-grid">
+              <button type="button" class="mode-card" data-mode="survival_easy">
+                <strong data-i18n="modeEasy">سهل</strong>
+                <span data-i18n="modeEasySub">أعداء أقل</span>
+              </button>
+              <button type="button" class="mode-card active" data-mode="survival_normal">
+                <strong data-i18n="modeNormal">عادي</strong>
+                <span data-i18n="modeNormalSub">توازن مثالي</span>
+              </button>
+              <button type="button" class="mode-card" data-mode="survival_hard">
+                <strong data-i18n="modeHard">صعب</strong>
+                <span data-i18n="modeHardSub">أعداء أقوى</span>
+              </button>
+              <button type="button" class="mode-card" data-mode="creative">
+                <strong data-i18n="modeCreative">إبداعي</strong>
+                <span data-i18n="modeCreativeSub">طيران + بلا حدود</span>
+              </button>
+            </div>
+
+            <label class="field-label" for="input-world-name" data-i18n="lblWorldName">اسم العالم</label>
+            <input
+              id="input-world-name"
+              class="px-input"
+              type="text"
+              maxlength="26"
+              value="الوادي الأخضر"
+              data-i18n-placeholder="phWorldName"
+              placeholder="عالمي الجديد"
+            />
+
+            <label class="field-label" for="input-world-seed" data-i18n="lblWorldSeed">بذرة العالم (Seed)</label>
+            <div class="seed-row">
+              <input
+                id="input-world-seed"
+                class="px-input"
+                type="text"
+                maxlength="20"
+                dir="ltr"
+                data-i18n-placeholder="phWorldSeed"
+                placeholder="بذرة عشوائية"
+              />
+              <button id="btn-random-seed" class="px-btn px-btn-slate px-btn-sm" type="button" data-i18n="btnRng">عشوائي</button>
+            </div>
+          </div>
+
+          <div class="create-col">
+            <label class="field-label" data-i18n="lblWorldSize">حجم العالم</label>
+            <div class="chip-row" id="create-size-row">
+              <button type="button" class="px-chip" data-size="small" data-i18n="sizeSmall">صغير</button>
+              <button type="button" class="px-chip active" data-size="medium" data-i18n="sizeMedium">متوسط</button>
+              <button type="button" class="px-chip" data-size="large" data-i18n="sizeLarge">كبير</button>
+            </div>
+
+            <label class="field-label" data-i18n="lblWeather">الطقس</label>
+            <div class="chip-row" id="create-weather-row">
+              <button type="button" class="px-chip active" data-weather="auto" data-i18n="weatherAuto">تلقائي</button>
+              <button type="button" class="px-chip" data-weather="clear" data-i18n="weatherClear">صحو</button>
+              <button type="button" class="px-chip" data-weather="rain" data-i18n="weatherRain">ممطر</button>
+              <button type="button" class="px-chip" data-weather="snow" data-i18n="weatherSnow">مثلج</button>
+            </div>
+
+            <div class="toggle-list">
+              <label class="px-toggle-row">
+                <span data-i18n="toggleDayNight">دورة الليل والنهار</span>
+                <input id="chk-day-night" type="checkbox" checked />
+              </label>
+              <label class="px-toggle-row">
+                <span data-i18n="toggleEnemies">ظهور الأعداء</span>
+                <input id="chk-enemies" type="checkbox" checked />
+              </label>
+              <label class="px-toggle-row">
+                <span data-i18n="toggleAnimals">ظهور الحيوانات</span>
+                <input id="chk-animals" type="checkbox" checked />
+              </label>
+            </div>
+
+            <button id="btn-create-play" class="px-btn px-btn-emerald px-btn-play" type="button" data-i18n="btnPlayWorld">ابدأ العالم</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= WORLD SELECTION SCREEN ================= -->
+    <section id="screen-worlds" class="screen-layer hidden">
+      <div class="px-modal modal-wide">
+        <div class="modal-header">
+          <h2 data-i18n="worldsTitle">العوالم المحفوظة</h2>
+          <button id="btn-worlds-back" class="px-icon-btn" type="button" data-i18n-aria="btnClose" aria-label="إغلاق">X</button>
+        </div>
+        <div id="worlds-list" class="worlds-list"></div>
+      </div>
+    </section>
+
+    <!-- ================= MULTIPLAYER MODAL ================= -->
+    <section id="screen-multiplayer" class="screen-layer hidden">
+      <div class="px-modal modal-small">
+        <div class="modal-header">
+          <h2 data-i18n="multiplayerTitle">اللعب الجماعي</h2>
+          <button id="btn-mp-close" class="px-icon-btn" type="button" data-i18n-aria="btnClose" aria-label="إغلاق">X</button>
+        </div>
+        <p class="mp-text" data-i18n="multiplayerBody">وضع اللعب الجماعي عبر الشبكة غير مفعّل في هذا الإصدار المحلي بدون خادم سحابي.</p>
+        <p class="hint-text" data-i18n="multiplayerNote">يمكنك حفظ عوالمك ومتابعة البناء والمغامرة محلياً في أي وقت.</p>
+        <button id="btn-mp-ok" class="px-btn px-btn-emerald" type="button" data-i18n="btnClose">إغلاق</button>
+      </div>
+    </section>
+
+    <!-- ================= IN-GAME HUD (anchors kept LTR so controls never mirror) ================= -->
+    <section id="hud" class="hidden" dir="ltr">
+      <!-- Dedicated full-screen look drag surface (above pointer-events:none canvas, below buttons) -->
+      <div id="touch-look-zone"></div>
+
+      <!-- Center Crosshair & Break Ring -->
+      <div id="crosshair">
+        <div class="ch-h"></div>
+        <div class="ch-v"></div>
+        <div id="break-ring" class="break-ring hidden"></div>
+      </div>
+      <div id="target-badge" class="hidden"></div>
+
+      <!-- Floating Arabic Long-Press Tooltip -->
+      <div id="hud-longpress-tip" class="hud-longpress-tip hidden"></div>
+
+      <!-- Top Left Info & Survival Bars -->
+      <div class="hud-top-left">
+        <div id="hud-stats" class="px-stat-pill" dir="ltr">
+          <span id="hud-mode-tag" class="mode-tag">عادي</span>
+          <span id="hud-fps">60 FPS</span>
+          <span id="hud-coords">0, 0, 0</span>
+        </div>
+        <div id="survival-bars" class="survival-bars" dir="ltr">
+          <div id="hp-bar" class="meter-row" title="Health"></div>
+          <div id="hunger-bar" class="meter-row" title="Hunger"></div>
+        </div>
+      </div>
+
+      <!-- Top Right Pixel Action Buttons (Inventory + Craft + SFX + Settings + Pause) -->
+      <div class="hud-top-right">
+        <button
+          id="btn-hud-bag"
+          class="px-hud-btn px-hud-icon-btn"
+          type="button"
+          data-tip-key="tipBag"
+          data-i18n-aria="tipBag"
+          aria-label="الحقيبة"
+        >
+          <svg class="px-svg-sm" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="5" y="2" width="6" height="2" fill="#8b5a2b" />
+            <rect x="3" y="4" width="10" height="10" fill="#a87039" />
+            <rect x="4" y="5" width="8" height="4" fill="#c98e4c" />
+            <rect x="7" y="8" width="2" height="3" fill="#ffd95a" />
+            <rect x="3" y="13" width="10" height="1" fill="#5e3a19" />
+          </svg>
+          <span data-i18n="hudBag">الحقيبة</span>
+        </button>
+
+        <button
+          id="btn-hud-craft"
+          class="px-hud-btn"
+          type="button"
+          data-tip-key="tipCraft"
+          data-i18n-aria="tipCraft"
+          aria-label="صناعة"
+        >
+          <span data-i18n="hudCraft">صنع</span>
+        </button>
+
+        <button
+          id="btn-hud-mute"
+          class="px-hud-btn"
+          type="button"
+          aria-label="صوت"
+        >صوت</button>
+
+        <button
+          id="btn-hud-settings"
+          class="px-hud-btn"
+          type="button"
+          data-tip-key="tipSettings"
+          data-i18n-aria="tipSettings"
+          aria-label="الإعدادات"
+        >
+          <span data-i18n="hudSettings">ضبط</span>
+        </button>
+
+        <button
+          id="btn-hud-pause"
+          class="px-hud-btn px-hud-icon-btn"
+          type="button"
+          data-tip-key="tipPause"
+          data-i18n-aria="tipPause"
+          aria-label="إيقاف مؤقت"
+        >
+          <svg class="px-svg-sm" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="4" y="3" width="3" height="10" fill="#f5f8fc" />
+            <rect x="9" y="3" width="3" height="10" fill="#f5f8fc" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Interactive Control Test & QA Diagnostic Overlay -->
+      <div id="control-test-overlay" class="control-test-overlay hidden" dir="ltr">
+        <div class="ct-head">
+          <span data-i18n="qaTitle">فحص اللمس / QA</span>
+          <div class="ct-head-btns">
+            <button id="btn-ct-qa" class="px-chip" type="button" data-i18n="qaRun">فحص</button>
+            <button id="btn-ct-reset" class="px-chip" type="button" data-i18n="qaReset">تصفير</button>
+            <button id="btn-ct-close" class="px-chip active" type="button">X</button>
+          </div>
+        </div>
+        <div class="ct-grid">
+          <div id="ct-pointers" class="ct-item">PTR: 0</div>
+          <div id="ct-fps" class="ct-item">FPS: 60</div>
+          <div id="ct-joy" class="ct-item">JOY: 0, 0</div>
+          <div id="ct-look" class="ct-item">LOOK: 0, 0</div>
+          <div id="ct-jump" class="ct-item">JMP: 0</div>
+          <div id="ct-break" class="ct-item">BRK: 0</div>
+          <div id="ct-place" class="ct-item">PLC: 0</div>
+          <div id="ct-hotbar" class="ct-item">BAR: #1 (0)</div>
+          <div id="ct-menu" class="ct-item">HUD: — (0)</div>
+          <div id="ct-errors" class="ct-item ok">ERR: 0</div>
+        </div>
+        <div id="ct-events" class="ct-item ct-full">EVT: none (dn 0 / cn 0 / lc 0)</div>
+        <div id="ct-qa-log" class="ct-qa-log hidden"></div>
+      </div>
+
+      <!-- Pickup Pop Toast -->
+      <div id="pickup-pop" class="pickup-pop hidden"></div>
+
+      <!-- Bottom Left Virtual Joystick + Sneak Button -->
+      <div id="left-controls">
+        <button
+          id="btn-sneak"
+          class="px-act-btn act-sneak"
+          type="button"
+          data-tip-key="tipSneak"
+          data-i18n-aria="tipSneak"
+          aria-label="انحناء"
+        >
+          <svg class="px-svg-act" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="6" y="4" width="4" height="3" fill="#f3d2b3" />
+            <rect x="5" y="7" width="6" height="4" fill="#3c8ad6" />
+            <rect x="4" y="11" width="3" height="3" fill="#2c4b75" />
+            <rect x="9" y="11" width="3" height="3" fill="#2c4b75" />
+            <rect x="6" y="1" width="4" height="2" fill="#e6ecf5" />
+          </svg>
+          <span class="act-lbl" data-i18n="hudSneak">انحناء</span>
+        </button>
+        <div id="joystick-zone">
+          <div id="joystick-base">
+            <div class="joy-arrows"></div>
+            <div id="joystick-knob"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bottom Center Persistent 9-Slot Pixel Hotbar -->
+      <div id="hotbar-wrap">
+        <div id="hotbar" class="px-hotbar"></div>
+      </div>
+
+      <!-- Bottom Right Action Pad (Pixel-Art Voxel Icons + Long-Press Tooltips) -->
+      <div id="action-pad">
+        <div id="fly-controls" class="fly-controls hidden">
+          <button id="btn-fly-toggle" class="px-act-btn act-fly" type="button" data-i18n="hudFly">طيران</button>
+          <button id="btn-fly-down" class="px-act-btn act-fly-down hidden" type="button" aria-label="نزول">▼</button>
+        </div>
+
+        <div class="action-row">
+          <button
+            id="btn-attack"
+            class="px-act-btn act-attack"
+            type="button"
+            data-tip-key="tipAttack"
+            data-i18n-aria="tipAttack"
+            aria-label="هجوم"
+          >
+            <svg class="px-svg-act" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="11" y="2" width="3" height="3" fill="#7ff2ff" />
+              <rect x="9" y="4" width="3" height="3" fill="#4cd8f0" />
+              <rect x="7" y="6" width="3" height="3" fill="#7ff2ff" />
+              <rect x="5" y="8" width="3" height="3" fill="#4cd8f0" />
+              <rect x="3" y="7" width="3" height="2" fill="#8b5a2b" />
+              <rect x="6" y="10" width="2" height="3" fill="#8b5a2b" />
+              <rect x="2" y="11" width="3" height="3" fill="#5e3a19" />
+            </svg>
+            <span class="act-lbl" data-i18n="hudAttack">هجوم</span>
+          </button>
+
+          <button
+            id="btn-use"
+            class="px-act-btn act-use"
+            type="button"
+            data-tip-key="tipUse"
+            data-i18n-aria="tipUse"
+            aria-label="استخدام"
+          >
+            <svg class="px-svg-act" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="7" y="2" width="2" height="12" fill="#ffd95a" />
+              <rect x="2" y="7" width="12" height="2" fill="#ffd95a" />
+              <rect x="5" y="5" width="6" height="6" fill="#fff2b0" />
+              <rect x="7" y="7" width="2" height="2" fill="#ff9f2b" />
+            </svg>
+            <span class="act-lbl" data-i18n="hudUse">استخدام</span>
+          </button>
+        </div>
+
+        <div class="action-row">
+          <button
+            id="btn-break"
+            class="px-act-btn act-break"
+            type="button"
+            data-tip-key="tipBreak"
+            data-i18n-aria="tipBreak"
+            aria-label="تكسير"
+          >
+            <svg class="px-svg-act" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="3" y="3" width="9" height="2" fill="#cbd5e1" />
+              <rect x="10" y="4" width="3" height="4" fill="#94a3b8" />
+              <rect x="2" y="4" width="2" height="3" fill="#e2e8f0" />
+              <rect x="7" y="5" width="2" height="3" fill="#a87039" />
+              <rect x="5" y="8" width="2" height="3" fill="#8b5a2b" />
+              <rect x="3" y="11" width="2" height="3" fill="#6b4423" />
+            </svg>
+            <span class="act-lbl" data-i18n="hudBreak">تكسير</span>
+          </button>
+
+          <button
+            id="btn-place"
+            class="px-act-btn act-place"
+            type="button"
+            data-tip-key="tipPlace"
+            data-i18n-aria="tipPlace"
+            aria-label="بناء"
+          >
+            <svg class="px-svg-act" viewBox="0 0 16 16" aria-hidden="true">
+              <rect x="3" y="3" width="10" height="3" fill="#67d968" />
+              <rect x="3" y="6" width="10" height="7" fill="#94623d" />
+              <rect x="5" y="8" width="2" height="2" fill="#734728" />
+              <rect x="9" y="9" width="2" height="2" fill="#b37b50" />
+              <rect x="3" y="3" width="10" height="10" fill="none" stroke="#182018" stroke-width="1" />
+            </svg>
+            <span id="btn-place-lbl" class="act-lbl" data-i18n="hudPlace">بناء</span>
+            <span id="btn-place-glyph" class="hidden"></span>
+          </button>
+        </div>
+
+        <button
+          id="btn-jump"
+          class="px-act-btn act-jump"
+          type="button"
+          data-tip-key="tipJump"
+          data-i18n-aria="tipJump"
+          aria-label="قفز"
+        >
+          <svg class="px-svg-act" viewBox="0 0 16 16" aria-hidden="true">
+            <rect x="6" y="2" width="4" height="3" fill="#f3d2b3" />
+            <rect x="5" y="5" width="6" height="4" fill="#5bd669" />
+            <rect x="3" y="4" width="2" height="3" fill="#5bd669" />
+            <rect x="11" y="4" width="2" height="3" fill="#5bd669" />
+            <rect x="4" y="9" width="3" height="3" fill="#2c4b75" />
+            <rect x="9" y="9" width="3" height="3" fill="#2c4b75" />
+            <rect x="5" y="13" width="6" height="1" fill="#e9f5e8" />
+          </svg>
+          <span class="act-lbl" data-i18n="hudJump">قفز</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- ================= INVENTORY MODAL ================= -->
+    <section id="screen-inventory" class="screen-layer hidden">
+      <div class="px-modal modal-wide">
+        <div class="modal-header">
+          <div class="tab-bar">
+            <button id="tab-inv-bag" class="px-tab active" type="button" data-i18n="tabBag">الحقيبة</button>
+            <button id="tab-inv-craft" class="px-tab" type="button" data-i18n="tabCraft">الصناعة</button>
+            <button id="tab-inv-creative" class="px-tab hidden" type="button" data-i18n="tabCreative">العناصر</button>
+          </div>
+          <button id="btn-inv-close" class="px-icon-btn" type="button" data-i18n-aria="btnClose" aria-label="إغلاق">X</button>
+        </div>
+
+        <div id="inv-panel-bag">
+          <p class="hint-text" data-i18n="invHint">اسحب بإصبعك أو اضغط على خانتين للتبديل والتكديس.</p>
+          <div class="inv-section-label" data-i18n="invBackpack">حقيبة الظهر</div>
+          <div id="inv-grid-backpack" class="slot-grid-9" dir="ltr"></div>
+          <div class="inv-section-label" data-i18n="invHotbar">الشريط السريع</div>
+          <div id="inv-grid-hotbar" class="slot-grid-9" dir="ltr"></div>
+        </div>
+
+        <div id="inv-panel-craft" class="hidden">
+          <div id="inv-craft-list" class="recipe-list"></div>
+        </div>
+
+        <div id="inv-panel-creative" class="hidden">
+          <div class="chip-row" id="creative-filter-row">
+            <button type="button" class="px-chip active" data-cat="all" data-i18n="catAll">الكل</button>
+            <button type="button" class="px-chip" data-cat="natural" data-i18n="catNatural">طبيعة</button>
+            <button type="button" class="px-chip" data-cat="building" data-i18n="catBuilding">بناء</button>
+            <button type="button" class="px-chip" data-cat="ores" data-i18n="catOres">معادن</button>
+            <button type="button" class="px-chip" data-cat="wool" data-i18n="catWool">صوف</button>
+            <button type="button" class="px-chip" data-cat="tools" data-i18n="catTools">أدوات</button>
+            <button type="button" class="px-chip" data-cat="food" data-i18n="catFood">طعام</button>
+            <button type="button" class="px-chip" data-cat="utility" data-i18n="catUtility">مرافق</button>
+          </div>
+          <div id="creative-catalog-grid" class="catalog-grid"></div>
+        </div>
+
+        <div id="item-tooltip" class="px-tooltip" data-i18n="invTooltipDefault">اضغط أو اسحب عنصراً لعرض تفاصيله</div>
+      </div>
+    </section>
+
+    <!-- ================= CRAFTING TABLE MODAL ================= -->
+    <section id="screen-crafting" class="screen-layer hidden">
+      <div class="px-modal modal-wide">
+        <div class="modal-header">
+          <h2 data-i18n="craftTitle">طاولة الصناعة</h2>
+          <button id="btn-craft-close" class="px-icon-btn" type="button" data-i18n-aria="btnClose" aria-label="إغلاق">X</button>
+        </div>
+        <div id="table-craft-list" class="recipe-list recipe-list-tall"></div>
+        <div id="craft-tooltip" class="px-tooltip" data-i18n="craftTooltipDefault">اضغط على وصفة مميزة للصناعة</div>
+      </div>
+    </section>
+
+    <!-- ================= FURNACE MODAL ================= -->
+    <section id="screen-furnace" class="screen-layer hidden">
+      <div class="px-modal modal-wide">
+        <div class="modal-header">
+          <h2 data-i18n="furnaceTitle">الفرن</h2>
+          <button id="btn-furnace-close" class="px-icon-btn" type="button" data-i18n-aria="btnClose" aria-label="إغلاق">X</button>
+        </div>
+        <div class="furnace-layout">
+          <div class="furnace-station" dir="ltr">
+            <div class="f-col">
+              <div class="f-slot" id="furnace-slot-in"><span data-i18n="furnaceIn">خام</span></div>
+              <div class="fuel-bar"><div id="furnace-fuel-fill" class="fuel-fill"></div></div>
+              <div class="f-slot" id="furnace-slot-fuel"><span data-i18n="furnaceFuel">وقود</span></div>
+            </div>
+            <div class="f-arrow">
+              <div class="progress-bar"><div id="furnace-prog-fill" class="progress-fill"></div></div>
+              <span data-i18n="furnaceSmelt">صهر</span>
+            </div>
+            <button id="furnace-slot-out" class="f-slot f-out" type="button"><span data-i18n="furnaceOut">ناتج</span></button>
+          </div>
+          <div class="furnace-inv">
+            <div class="inv-section-label" data-i18n="furnaceHint">اضغط على خام/طعام للصهر أو خشب/فحم كوقود</div>
+            <div id="furnace-inv-grid" class="slot-grid-9" dir="ltr"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= CHEST MODAL ================= -->
+    <section id="screen-chest" class="screen-layer hidden">
+      <div class="px-modal modal-wide">
+        <div class="modal-header">
+          <h2 data-i18n="chestTitle">صندوق التخزين</h2>
+          <button id="btn-chest-close" class="px-icon-btn" type="button" data-i18n-aria="btnClose" aria-label="إغلاق">X</button>
+        </div>
+        <div class="inv-section-label" data-i18n="chestLabel">الصندوق (اضغط للأخذ)</div>
+        <div id="chest-grid" class="slot-grid-9" dir="ltr"></div>
+        <div class="inv-section-label" data-i18n="chestInvLabel">الحقيبة (اضغط للحفظ)</div>
+        <div id="chest-player-grid" class="slot-grid-9" dir="ltr"></div>
+      </div>
+    </section>
+
+    <!-- ================= SETTINGS MODAL ================= -->
+    <section id="screen-settings" class="screen-layer hidden">
+      <div class="px-modal modal-medium">
+        <div class="modal-header">
+          <h2 data-i18n="settingsTitle">الإعدادات</h2>
+          <button id="btn-settings-close" class="px-icon-btn" type="button" data-i18n-aria="btnClose" aria-label="إغلاق">X</button>
+        </div>
+        <div class="settings-list">
+          <div class="setting-row">
+            <label data-i18n="lblLanguage">اللغة</label>
+            <div class="chip-row" id="settings-lang-row">
+              <button type="button" class="px-chip active" data-lang="ar">العربية</button>
+              <button type="button" class="px-chip" data-lang="en">English</button>
+            </div>
+          </div>
+          <div class="setting-row">
+            <label for="rng-sfx"><span data-i18n="lblSfxVol">مستوى المؤثرات الصوتية</span> <span id="val-sfx" dir="ltr">75%</span></label>
+            <input id="rng-sfx" type="range" min="0" max="100" step="1" value="75" dir="ltr" />
+          </div>
+          <div class="setting-row">
+            <label for="rng-music"><span data-i18n="lblMusicVol">مستوى الموسيقى</span> <span id="val-music" dir="ltr">35%</span></label>
+            <input id="rng-music" type="range" min="0" max="100" step="1" value="35" dir="ltr" />
+          </div>
+          <div class="setting-row">
+            <label for="rng-sens"><span data-i18n="lblSens">حساسية الكاميرا</span> <span id="val-sens" dir="ltr">1.0x</span></label>
+            <input id="rng-sens" type="range" min="40" max="220" step="5" value="100" dir="ltr" />
+          </div>
+          <div class="setting-row">
+            <label for="rng-fov"><span data-i18n="lblFov">مجال الرؤية</span> <span id="val-fov" dir="ltr">74°</span></label>
+            <input id="rng-fov" type="range" min="60" max="95" step="1" value="74" dir="ltr" />
+          </div>
+          <div class="setting-row">
+            <label for="rng-render"><span data-i18n="lblRenderDist">مسافة الرؤية</span> <span id="val-render" dir="ltr">4 قطع</span></label>
+            <input id="rng-render" type="range" min="2" max="6" step="1" value="4" dir="ltr" />
+          </div>
+          <div class="setting-row">
+            <label data-i18n="lblQuality">جودة الرسومات</label>
+            <div class="chip-row" id="settings-quality-row">
+              <button type="button" class="px-chip" data-q="low" data-i18n="qualLow">منخفضة</button>
+              <button type="button" class="px-chip active" data-q="balanced" data-i18n="qualBal">متوازنة</button>
+              <button type="button" class="px-chip" data-q="high" data-i18n="qualHigh">عالية</button>
+            </div>
+          </div>
+          <label class="px-toggle-row">
+            <span data-i18n="toggleInvertCam">عكس محور الكاميرا العمودي</span>
+            <input id="chk-invert-cam" type="checkbox" />
+          </label>
+          <label class="px-toggle-row">
+            <span data-i18n="togglePerfMode">وضع الأداء السريع</span>
+            <input id="chk-perf-mode" type="checkbox" />
+          </label>
+          <label class="px-toggle-row">
+            <span data-i18n="toggleControlTest">لوحة اختبار التحكم والـ QA</span>
+            <input id="chk-control-test" type="checkbox" />
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PAUSE MENU ================= -->
+    <section id="screen-paused" class="screen-layer hidden">
+      <div class="px-modal modal-small">
+        <div class="modal-header">
+          <h2 id="pause-world-name" data-i18n="pauseTitle">إيقاف مؤقت</h2>
+          <button id="btn-pause-resume" class="px-icon-btn" type="button" data-i18n-aria="btnResume" aria-label="استئناف اللعب">X</button>
+        </div>
+        <div class="pause-actions">
+          <button id="btn-pause-play" class="px-btn px-btn-emerald" type="button" data-i18n="btnResume">استئناف اللعب</button>
+          <button id="btn-pause-save" class="px-btn px-btn-blue" type="button" data-i18n="btnSaveWorld">حفظ العالم</button>
+          <button id="btn-pause-test" class="px-btn px-btn-slate" type="button" data-i18n="btnTestControls">اختبار التحكم</button>
+          <button id="btn-pause-settings" class="px-btn px-btn-stone" type="button" data-i18n="btnSettings">الإعدادات</button>
+          <button id="btn-pause-worlds" class="px-btn px-btn-stone" type="button" data-i18n="btnLoadWorld">تحميل عالم</button>
+          <button id="btn-pause-title" class="px-btn px-btn-danger" type="button" data-i18n="btnExitTitle">العودة للقائمة الرئيسية</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="px-toast hidden"></div>
+
+  </body>
+</html>

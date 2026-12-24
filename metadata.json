@@ -1,0 +1,6 @@
+{
+  "name": "Block World",
+  "description": "3D voxel sandbox game with procedural terrain, mobile touch controls, 9-slot hotbar, inventory, and world saving.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

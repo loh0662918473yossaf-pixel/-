@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">Block World</string>
+    <string name="loading_title">عالم المكعبات</string>
+    <string name="loading_terrain">جارٍ توليد التضاريس…</string>
+</resources>

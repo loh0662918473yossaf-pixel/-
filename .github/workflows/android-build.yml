@@ -1,0 +1,93 @@
+name: Build Block World Android APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build-android-apk:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+          cache-dependency-path: web/package.json
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Install web dependencies & build Three.js game
+        working-directory: web
+        run: |
+          npm install
+          npm run build
+
+      - name: Sync compiled game assets into native Android app
+        run: |
+          mkdir -p app/src/main/assets/www
+          rm -rf app/src/main/assets/www/*
+          cp -rf web/dist/. app/src/main/assets/www/
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Debug APK with Gradle
+        run: ./gradlew assembleDebug
+
+      - name: Upload Debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: block-world-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+
+  build-capacitor-apk:
+    runs-on: ubuntu-latest
+    if: ${{ false }} # Change to `true` (or run manually) if you prefer a standalone Capacitor android/ project
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 20
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Setup Java 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Build web app & generate Capacitor Android project
+        working-directory: web
+        run: |
+          npm install
+          npm run build
+          npx cap add android
+          npx cap sync android
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Capacitor Debug APK
+        working-directory: web/android
+        run: ./gradlew assembleDebug
+
+      - name: Upload Capacitor APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: block-world-capacitor-debug-apk
+          path: web/android/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
